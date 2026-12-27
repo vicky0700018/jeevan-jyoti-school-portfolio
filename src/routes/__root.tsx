@@ -6,12 +6,18 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useLocation,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { FloatingContacts } from "@/components/site/FloatingContacts";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteHeader } from "@/components/site/SiteHeader";
+import { ToastProvider } from "@/components/site/Toast";
+import { SiteDataProvider } from "@/lib/school/store";
 
 function NotFoundComponent() {
   return (
@@ -81,21 +87,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Jeevan Jyoti Gurukul School | Primary School in Indapur, Pune" },
+      { name: "description", content: "Jeevan Jyoti Gurukul School is a primary learning community in Indapur, Pune, Maharashtra. Learning with joy, growing with values." },
+      { name: "author", content: "Jeevan Jyoti Gurukul School" },
+      { property: "og:title", content: "Jeevan Jyoti Gurukul School" },
+      { property: "og:description", content: "A primary learning community in Indapur, Pune. Learning with joy, growing with values." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "preload", href: "/fonts/jakarta.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+      { rel: "preload", href: "/fonts/fraunces.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
     ],
   }),
   shellComponent: RootShell,
@@ -120,11 +127,33 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const isAdmin = useLocation({ select: (location) => location.pathname.startsWith("/admin") });
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <SiteDataProvider>
+        <ToastProvider>
+          {isAdmin ? (
+            <Outlet />
+          ) : (
+            <div className="flex min-h-screen flex-col">
+              <a
+                href="#main"
+                className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-accent focus:px-5 focus:py-3 focus:font-semibold focus:text-accent-foreground"
+              >
+                Skip to main content
+              </a>
+              <SiteHeader />
+              <main id="main" className="flex-1">
+                {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+                <Outlet />
+              </main>
+              <SiteFooter />
+              <FloatingContacts />
+            </div>
+          )}
+        </ToastProvider>
+      </SiteDataProvider>
     </QueryClientProvider>
   );
 }

@@ -1,23 +1,46 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import { HeroSlider } from "@/components/site/HeroSlider";
+import {
+  CtaSection,
+  GalleryPreviewSection,
+  HolisticSection,
+  NoticesEventsSection,
+  TestimonialsSection,
+} from "@/components/site/home/HomeBottom";
+import {
+  AcademicsSection,
+  FacilitiesSection,
+  FounderSection,
+  WelcomeSection,
+} from "@/components/site/home/HomeTop";
+import { pageHead } from "@/lib/school/seo";
+import { useSite } from "@/lib/school/store";
+
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () =>
+    pageHead(
+      "Primary School in Indapur, Pune",
+      "Jeevan Jyoti Gurukul School is a primary learning community in Indapur, Pune, Maharashtra. Learning with joy, growing with values.",
+    ),
+  component: HomePage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function HomePage() {
+  const { data } = useSite();
+  const { home } = data;
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <>
+      <HeroSlider />
+      {home.showWelcome ? <WelcomeSection /> : null}
+      {home.showFounder ? <FounderSection /> : null}
+      {home.showAcademics ? <AcademicsSection /> : null}
+      {home.showFacilities ? <FacilitiesSection /> : null}
+      {home.showHolistic ? <HolisticSection /> : null}
+      {home.showNotices ? <NoticesEventsSection /> : null}
+      {home.showGallery ? <GalleryPreviewSection /> : null}
+      {home.showTestimonials ? <TestimonialsSection /> : null}
+      {home.showCta ? <CtaSection /> : null}
+    </>
   );
 }
